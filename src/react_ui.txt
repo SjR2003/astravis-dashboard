@@ -1,0 +1,379 @@
+خیلی خوب، الان می‌ریم فول‌پکیج، تمیز، production-grade 👌
+این کدی که می‌دم:
+
+🔥 دقیقاً هم‌استایل عکسی که فرستادی
+
+🌙 Dark / ☀️ Light mode
+
+📺 چهار تا Video View
+
+🧭 Top Bar (تب‌ها + ادمین)
+
+📂 Sidebar چپ (لیست دوربین‌ها)
+
+🎛️ کنترل‌های روی هر ویدیو
+
+🧱 کاملاً آماده وصل شدن به WebRTC
+
+❌ بدون Bootstrap (درست و حرفه‌ای)
+
+
+
+---
+
+0️⃣ ساختار پروژه
+
+src/
+ ├── main.tsx
+ ├── App.tsx
+ ├── theme.ts
+ ├── layout/
+ │    ├── AppShell.tsx
+ │    ├── TopBar.tsx
+ │    └── Sidebar.tsx
+ ├── video/
+ │    ├── VideoGrid.tsx
+ │    └── VideoCard.tsx
+
+
+---
+
+1️⃣ main.tsx
+
+import React from "react"
+import ReactDOM from "react-dom/client"
+import { ChakraProvider, ColorModeScript } from "@chakra-ui/react"
+import App from "./App"
+import theme from "./theme"
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <ChakraProvider theme={theme}>
+      <ColorModeScript initialColorMode={theme.config.initialColorMode} />
+      <App />
+    </ChakraProvider>
+  </React.StrictMode>
+)
+
+
+---
+
+2️⃣ theme.ts 
+
+import { extendTheme, ThemeConfig } from "@chakra-ui/react"
+
+const config: ThemeConfig = {
+  initialColorMode: "dark",
+  useSystemColorMode: false,
+}
+
+const theme = extendTheme({
+  config,
+  styles: {
+    global: {
+      body: {
+        bg: "gray.900",
+        color: "gray.100",
+      },
+    },
+  },
+  components: {
+    Card: {
+      baseStyle: {
+        container: {
+          bg: "gray.800",
+          borderRadius: "xl",
+          boxShadow: "lg",
+        },
+      },
+    },
+  },
+})
+
+export default theme
+
+
+---
+
+3️⃣ App.tsx
+
+import { AppShell } from "./layout/AppShell"
+
+export default function App() {
+  return <AppShell />
+}
+
+
+---
+
+4️⃣ layout/AppShell.tsx
+
+import { Grid, GridItem } from "@chakra-ui/react"
+import { TopBar } from "./TopBar"
+import { Sidebar } from "./Sidebar"
+import { VideoGrid } from "../video/VideoGrid"
+
+export function AppShell() {
+  return (
+    <Grid
+      templateAreas={`
+        "top top"
+        "side main"
+      `}
+      gridTemplateRows="64px 1fr"
+      gridTemplateColumns="260px 1fr"
+      h="100vh"
+    >
+      <GridItem area="top">
+        <TopBar />
+      </GridItem>
+
+      <GridItem area="side">
+        <Sidebar />
+      </GridItem>
+
+      <GridItem area="main" p={4}>
+        <VideoGrid />
+      </GridItem>
+    </Grid>
+  )
+}
+
+
+---
+
+5️⃣ layout/TopBar.tsx
+
+import {
+  Flex,
+  Text,
+  Tabs,
+  TabList,
+  Tab,
+  Spacer,
+  IconButton,
+  Menu,
+  MenuButton,
+  MenuList,
+  MenuItem,
+  Avatar,
+  useColorMode,
+} from "@chakra-ui/react"
+import { FiSun, FiMoon, FiChevronDown } from "react-icons/fi"
+
+export function TopBar() {
+  const { colorMode, toggleColorMode } = useColorMode()
+
+  return (
+    <Flex
+      h="100%"
+      px={6}
+      align="center"
+      bg="gray.850"
+      borderBottom="1px solid"
+      borderColor="gray.700"
+    >
+      <Text fontWeight="bold" mr={6}>
+        Vigilance
+      </Text>
+
+      <Tabs variant="unstyled">
+        <TabList gap={2}>
+          {["View 01", "View 02", "View 03", "Server-A"].map((v) => (
+            <Tab
+              key={v}
+              px={4}
+              py={2}
+              borderRadius="md"
+              _selected={{ bg: "gray.700" }}
+            >
+              {v}
+            </Tab>
+          ))}
+        </TabList>
+      </Tabs>
+
+      <Spacer />
+
+      <IconButton
+        aria-label="toggle theme"
+        icon={colorMode === "dark" ? <FiSun /> : <FiMoon />}
+        onClick={toggleColorMode}
+        variant="ghost"
+        mr={3}
+      />
+
+      <Menu>
+        <MenuButton>
+          <Flex align="center" gap={2}>
+            <Avatar size="sm" />
+            <FiChevronDown />
+          </Flex>
+        </MenuButton>
+        <MenuList>
+          <MenuItem>Profile</MenuItem>
+          <MenuItem>Settings</MenuItem>
+          <MenuItem>Logout</MenuItem>
+        </MenuList>
+      </Menu>
+    </Flex>
+  )
+}
+
+
+---
+
+6️⃣ layout/Sidebar.tsx
+
+import {
+  Box,
+  Text,
+  VStack,
+  HStack,
+  Icon,
+  Divider,
+} from "@chakra-ui/react"
+import { FiCamera } from "react-icons/fi"
+
+const cameras = [
+  "CCTV 01 / Meeting Room",
+  "CCTV 02 / Workspace",
+  "CCTV 03 / Vendor Room",
+  "CCTV 04 / Lobby",
+  "CCTV 05 / Entry Gate",
+]
+
+export function Sidebar() {
+  return (
+    <Box
+      h="100%"
+      bg="gray.850"
+      p={4}
+      borderRight="1px solid"
+      borderColor="gray.700"
+    >
+      <Text fontWeight="bold" mb={4}>
+        Network Video Recorder
+      </Text>
+
+      <VStack align="stretch" spacing={3}>
+        {cameras.map((cam) => (
+          <HStack
+            key={cam}
+            p={2}
+            borderRadius="md"
+            _hover={{ bg: "gray.700", cursor: "pointer" }}
+          >
+            <Icon as={FiCamera} />
+            <Text fontSize="sm">{cam}</Text>
+          </HStack>
+        ))}
+      </VStack>
+
+      <Divider my={4} />
+    </Box>
+  )
+}
+
+
+---
+
+7️⃣ video/VideoGrid.tsx
+
+import { SimpleGrid } from "@chakra-ui/react"
+import { VideoCard } from "./VideoCard"
+
+export function VideoGrid() {
+  return (
+    <SimpleGrid columns={2} spacing={4} h="100%">
+      <VideoCard title="CCTV 01 / Meeting Room" />
+      <VideoCard title="CCTV 02 / Workspace" />
+      <VideoCard title="CCTV 03 / Vendor Room" />
+      <VideoCard title="CCTV 04 / Entry Gate" />
+    </SimpleGrid>
+  )
+}
+
+
+---
+
+8️⃣ video/VideoCard.tsx
+
+import {
+  Card,
+  CardHeader,
+  CardBody,
+  Flex,
+  Text,
+  IconButton,
+  Box,
+} from "@chakra-ui/react"
+import { FiSettings, FiMaximize } from "react-icons/fi"
+
+export function VideoCard({ title }: { title: string }) {
+  return (
+    <Card h="100%">
+      <CardHeader py={2}>
+        <Flex align="center">
+          <Text fontSize="sm">{title}</Text>
+          <Flex ml="auto" gap={1}>
+            <IconButton
+              size="sm"
+              aria-label="settings"
+              icon={<FiSettings />}
+              variant="ghost"
+            />
+            <IconButton
+              size="sm"
+              aria-label="fullscreen"
+              icon={<FiMaximize />}
+              variant="ghost"
+            />
+          </Flex>
+        </Flex>
+      </CardHeader>
+
+      <CardBody p={0}>
+        <Box
+          bg="black"
+          h="100%"
+          borderBottomRadius="xl"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+        >
+          {/* جای WebRTC video */}
+          <Text fontSize="xs" color="gray.400">
+            VIDEO STREAM
+          </Text>
+        </Box>
+      </CardBody>
+    </Card>
+  )
+}
+
+
+---
+
+✅ نتیجه نهایی
+
+این دقیقاً اسکلت VMS / CCTV Dashboard حرفه‌ای ـه
+
+آماده وصل شدن به WebRTC
+
+تمیز، مدرن، مقیاس‌پذیر
+
+دقیقاً هم‌حس تصویرت
+
+
+
+---
+
+قدم بعدی؟
+
+می‌تونیم: 1️⃣ <video /> واقعی + attach WebRTC
+2️⃣ drag & drop سوییچ دوربین
+3️⃣ fullscreen واقعی
+4️⃣ کنترل fps / pause / mute
+
+بگو کدومو اول؟

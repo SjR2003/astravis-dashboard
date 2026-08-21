@@ -1,6 +1,5 @@
+import { AppShell } from "./components/layout/AppShell";
 
-function App() {
-    return (<div> </div>);
+export default function App() {
+  return <AppShell />;
 }
-
-export default App;
